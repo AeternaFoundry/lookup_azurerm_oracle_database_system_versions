@@ -7,5 +7,12 @@ data "azurerm_oracle_database_system_versions" "oracle_database_system_versions_
   shape_family                      = each.value.shape_family
   storage_management                = each.value.storage_management
   upgrade_supported                 = each.value.upgrade_supported
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      read = timeouts.value.read
+    }
+  }
 }
 

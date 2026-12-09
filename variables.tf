@@ -9,6 +9,8 @@ Optional:
     - shape_family
     - storage_management
     - upgrade_supported
+    - timeouts (block):
+        - read (optional)
 EOT
 
   type = map(object({
@@ -18,6 +20,34 @@ EOT
     shape_family                      = optional(string)
     storage_management                = optional(string)
     upgrade_supported                 = optional(bool)
+    timeouts = optional(object({
+      read = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.oracle_database_system_versions_lookup : (
+        v.database_system_shape == null || (contains(["VM.Standard.x86"], v.database_system_shape))
+      )
+    ])
+    error_message = "must be one of: VM.Standard.x86"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.oracle_database_system_versions_lookup : (
+        v.shape_family == null || (contains(["EXADATA", "EXADB_XS", "SINGLENODE", "VIRTUALMACHINE"], v.shape_family))
+      )
+    ])
+    error_message = "must be one of: EXADATA, EXADB_XS, SINGLENODE, VIRTUALMACHINE"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.oracle_database_system_versions_lookup : (
+        v.storage_management == null || (contains(["LVM"], v.storage_management))
+      )
+    ])
+    error_message = "must be one of: LVM"
+  }
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
